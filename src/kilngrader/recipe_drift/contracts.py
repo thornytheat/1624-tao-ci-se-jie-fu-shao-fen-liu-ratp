@@ -26,3 +26,12 @@ class Gate:
     allowed: bool
     reasons: tuple[str, ...]
     source: str
+
+
+@dataclass(frozen=True)
+class Admission:
+    cohort: str
+    state: str
+    admitted: bool
+    reasons: tuple[str, ...]
+    evidence: dict

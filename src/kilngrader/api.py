@@ -26,6 +26,7 @@ SECTIONS = {
     "shade_tree": "model",
     "cone_validation": "replay",
     "recipe_drift": "shift",
+    "glaze_admission": "admission",
     "refire_budget": "resources",
 }
 Capacity = Annotated[int, Query(ge=0, le=100)]

@@ -10,7 +10,7 @@
 | M2 | glaze_factors | 业务特征与时点档案 | `src/kilngrader/glaze_factors/service.py` | `tests/test_glaze_factors.py` |
 | M3 | shade_tree | 训练、估计与基线 | `src/kilngrader/shade_tree/service.py` | `tests/test_shade_tree.py` |
 | M4 | cone_validation | 时间回放与核验 | `src/kilngrader/cone_validation/service.py` | `tests/test_cone_validation.py` |
-| M5 | recipe_drift | 群组偏移与可信分派 | `src/kilngrader/recipe_drift/service.py` | `tests/test_recipe_drift.py` |
+| M5 | recipe_drift | 群组偏移、按釉系准入与可信分派 | `src/kilngrader/recipe_drift/service.py` | `tests/test_recipe_drift.py`、`tests/test_group_admission.py` |
 | M6 | refire_budget | 业务锁与资源分派 | `src/kilngrader/refire_budget/service.py` | `tests/test_refire_budget.py` |
 | M7 | shade_disposition | 逐单证据与资源守恒 | `src/kilngrader/shade_disposition/service.py` | `tests/test_shade_disposition.py` |
 | M8 | kiln_dispatch | 版本登记与追溯 | `src/kilngrader/kiln_dispatch/service.py` | `tests/test_kiln_dispatch.py` |
@@ -28,3 +28,6 @@
 | TRAP-44 | 稀疏或常量参考出现越界值时拦住自动分派 | `src/kilngrader/recipe_drift/service.py` | `tests/test_recipe_drift.py::test_constant_distribution_detects_outside` |
 | TRAP-53 | 同批重排仍得到相同证据和决策 | `src/kilngrader/shade_disposition/service.py` | `tests/test_shade_disposition.py::test_report_is_permutation_invariant` |
 | TRAP-54 | 单笔推理与合并调用的结果一致 | `src/kilngrader/shade_tree/service.py` | `tests/test_shade_tree.py::test_score_is_batch_invariant` |
+| TRAP-55 | 本组回放证实更差时，全厂过关也退回原估法 | `src/kilngrader/recipe_drift/service.py` | `tests/test_group_admission.py::test_proven_worse_own_replay_reverts_despite_factory_pass` |
+| TRAP-56 | 小釉系借样须本组回执不矛盾且分布核查可用 | `src/kilngrader/recipe_drift/service.py` | `tests/test_group_admission.py::test_small_group_with_contradicting_receipts_cannot_borrow` |
+| TRAP-57 | 分布已偏移的釉系借样无效，迟到复检不改当次准入 | `src/kilngrader/recipe_drift/service.py` | `tests/test_group_admission.py::test_shifted_group_cannot_be_admitted_by_borrowing`、`tests/test_group_admission.py::test_late_recheck_missing_replay_cutoff_keeps_admission` |

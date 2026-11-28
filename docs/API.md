@@ -11,6 +11,7 @@
 - `shade_tree`
 - `cone_validation`
 - `recipe_drift`
+- `glaze_admission`
 - `refire_budget`
 
 `GET /api/decisions.csv` 导出本次候选。`POST /api/releases` 接受规划请求的原参数及 `expected_generation`、`run_id`。重试同一个运行标识返回原版本，试图用过期版本登记其他方案返回 409。

@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+from kilngrader.recipe_drift.contracts import Admission
 from kilngrader.recipe_drift.population import extreme_signal, histogram, index_shift
 from kilngrader.recipe_drift.service import decide, review
 from kilngrader.settings import CRITICAL_FIELDS, GROUPS, SIGNAL_NAMES
@@ -34,7 +35,8 @@ def test_individual_critical_missingness_blocks_even_stable_group(learning):
     peer = [row for row in history if row.record.group == group]
     ref = review(peer, peer)
     broken = replace(peer[-1], missing=(sorted(CRITICAL_FIELDS)[0],))
-    verdict = decide(broken, ref, True, peer)
+    admitted = Admission(group, "SELF", True, (), {})
+    verdict = decide(broken, ref, admitted, peer)
     assert not verdict.allowed and verdict.source == "incumbent"
     assert "MISSING_DECISION_FIELD" in verdict.reasons
 
@@ -53,5 +55,8 @@ def test_one_row_cannot_clear_drift_or_holdout_gate(learning):
     *_, history, _ = learning
     tiny = history[:1]
     report = review(history, tiny)
-    reasons = decide(tiny[0], report, False, history).reasons
+    gate_failed = Admission(
+        tiny[0].record.group, "GATE_FAILED", False, ("BACKTEST_GATE",), {}
+    )
+    reasons = decide(tiny[0], report, gate_failed, history).reasons
     assert {"LOW_SUPPORT", "BACKTEST_GATE"} <= set(reasons)

@@ -1,14 +1,14 @@
 from collections import Counter
 from dataclasses import asdict
 
-from ..settings import ACTION_LABEL, PROJECT_NAME, RESERVE_LABEL, SIGNAL_NAMES, UNIT
+from ..settings import ACTION_LABEL, GROUPS, PROJECT_NAME, RESERVE_LABEL, SIGNAL_NAMES, UNIT
 from .contracts import AccountingError, Delivery
 from .reconcile import canonical, compare_records, counts, digest, export_table, verify
 from .roster import build_schedule, handover_notes
 
 
 def compile_delivery(
-    *, snapshot, plan, intake, assessment, drift, model, signals, details
+    *, snapshot, plan, intake, assessment, drift, admission, model, signals, details
 ):
     verify(plan)
     states, causes, groups = counts(plan)
@@ -52,6 +52,10 @@ def compile_delivery(
         "model": model,
         "evaluation": assessment.report,
         "evaluation_passed": assessment.test_passed,
+        "admission": {
+            "admitted": [name for name in GROUPS if admission[name].admitted],
+            "groups": {key: asdict(value) for key, value in admission.items()},
+        },
         "drift": {
             "checked": drift.assessed,
             "manual_required": drift.blocked,
@@ -77,6 +81,7 @@ def evidence(report: dict, step: str):
         "features": report["signal_ranges"],
         "model": report["model"],
         "replay": report["evaluation"],
+        "admission": report["admission"],
         "shift": report["drift"],
         "resources": {"used": report["resource"], "summary": report["summary"]},
     }[step]

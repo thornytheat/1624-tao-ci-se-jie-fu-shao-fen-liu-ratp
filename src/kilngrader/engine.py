@@ -12,7 +12,13 @@ from .glaze_factors.service import (
 )
 from .shade_tree.service import fit, forecast_card
 from .cone_validation.service import backcheck, score_card, split
-from .recipe_drift.service import decide, readiness, review, shift_alerts
+from .recipe_drift.service import (
+    decide,
+    group_admissions,
+    readiness,
+    review,
+    shift_alerts,
+)
 from .refire_budget.service import (
     allocate,
     context,
@@ -46,6 +52,7 @@ def plan(packet=None, *, as_of=DEFAULT_DAY, capacity=DEFAULT_BUDGET):
         item for item in signals if bounds.validate_before <= item.record.day <= as_of
     ]
     shifts = review(history, ready)
+    admissions = group_admissions(assessment, shifts)
     current_groups = {}
     historic_groups = {}
     for row in ready:
@@ -55,7 +62,7 @@ def plan(packet=None, *, as_of=DEFAULT_DAY, capacity=DEFAULT_BUDGET):
     decisions = []
     details = {}
     for signal in ready:
-        rules = decide(signal, shifts, assessment.test_passed, history)
+        rules = decide(signal, shifts, admissions[signal.record.group], history)
         estimate = score_card(model, assessment, signal)
         fields = signal.record.reported
         filled = {
@@ -95,6 +102,7 @@ def plan(packet=None, *, as_of=DEFAULT_DAY, capacity=DEFAULT_BUDGET):
         intake=intake,
         assessment=assessment,
         drift=shifts,
+        admission=admissions,
         model=forecast_card(model, ready, bank),
         signals={
             "ranges": ranges(ready),
